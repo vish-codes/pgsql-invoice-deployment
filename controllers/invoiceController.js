@@ -5,7 +5,15 @@ import pool from "../connection.js";
    ============================================================ */
 export const createInvoice = async (req, res) => {
   try {
-    const { invoice_no, client_id, issue_date, total_amount } = req.body;
+    const {
+      invoice_no,
+      client_id,
+      issue_date,
+      total_amount,
+      billing_from,
+      billing_to,
+      period_month,
+    } = req.body;
 
     if (!invoice_no || !client_id) {
       return res.status(400).json({
@@ -15,12 +23,21 @@ export const createInvoice = async (req, res) => {
 
     const result = await pool.query(
       `
-      INSERT INTO invoices 
-        (invoice_no, client_id, issue_date, total_amount)
-      VALUES ($1, $2, $3, $4)
-      RETURNING *
-      `,
-      [invoice_no, client_id, issue_date || new Date(), total_amount || 0]
+  INSERT INTO invoices
+    (invoice_no, client_id, issue_date, total_amount,
+     billing_from, billing_to, period_month)
+  VALUES ($1, $2, $3, $4, $5, $6, $7)
+  RETURNING *
+  `,
+      [
+        invoice_no,
+        client_id,
+        issue_date || new Date(),
+        total_amount || 0,
+        billing_from || null,
+        billing_to || null,
+        period_month || null,
+      ],
     );
 
     res.status(201).json({
@@ -54,6 +71,9 @@ export const getAllInvoices = async (req, res) => {
         i.invoice_no,
         i.issue_date,
         i.total_amount,
+        i.billing_from,
+i.billing_to,
+i.period_month,
 
         -- Client
         c.id AS client_id,
@@ -101,6 +121,9 @@ export const getInvoiceById = async (req, res) => {
         i.invoice_no,
         i.issue_date,
         i.total_amount,
+        i.billing_from,
+i.billing_to,
+i.period_month,
 
         -- Client
         c.id AS client_id,
@@ -139,19 +162,26 @@ export const getInvoiceById = async (req, res) => {
   }
 };
 
-
 /* ============================================================
    ✅ Update Invoice
    ============================================================ */
 export const updateInvoice = async (req, res) => {
   try {
     const { id } = req.params;
-    const { invoice_no, client_id, issue_date, total_amount } = req.body;
+    const {
+      invoice_no,
+      client_id,
+      issue_date,
+      total_amount,
+      billing_from,
+      billing_to,
+      period_month,
+    } = req.body;
 
     const duplicateCheck = await pool.query(
       `SELECT id FROM invoices 
        WHERE invoice_no = $1 AND id != $2`,
-      [invoice_no, id]
+      [invoice_no, id],
     );
 
     if (duplicateCheck.rows.length > 0) {
@@ -163,15 +193,27 @@ export const updateInvoice = async (req, res) => {
     // 🔄 Update invoice
     const result = await pool.query(
       `
-      UPDATE invoices 
-      SET invoice_no = $1,
-          client_id = $2,
-          issue_date = $3,
-          total_amount = $4
-      WHERE id = $5
-      RETURNING *
-      `,
-      [invoice_no, client_id, issue_date, total_amount, id]
+  UPDATE invoices
+  SET invoice_no = $1,
+      client_id = $2,
+      issue_date = $3,
+      total_amount = $4,
+      billing_from = $5,
+      billing_to = $6,
+      period_month = $7
+  WHERE id = $8
+  RETURNING *
+  `,
+      [
+        invoice_no,
+        client_id,
+        issue_date,
+        total_amount,
+        billing_from || null,
+        billing_to || null,
+        period_month || null,
+        id,
+      ],
     );
 
     if (result.rows.length === 0)
@@ -199,7 +241,7 @@ export const deleteInvoice = async (req, res) => {
 
     const result = await pool.query(
       `DELETE FROM invoices WHERE id = $1 RETURNING *`,
-      [id]
+      [id],
     );
 
     if (result.rows.length === 0)

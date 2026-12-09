@@ -11,12 +11,12 @@ import clientRoutes from "./routes/clientRoutes.js";
 import projectRoutes from "./routes/projectRoutes.js";
 import employeeRouter from "./routes/employeeRoutes.js";
 import invoiceRoutes from "./routes/invoiceRoutes.js";
-import projectEmployeesRoutes from "./routes/projectEmployees.routes.js"
-import companyRoutes from "./routes/companyRoutes.js"
+import projectEmployeesRoutes from "./routes/projectEmployees.routes.js";
+import companyRoutes from "./routes/companyRoutes.js";
 // ===== Swagger setup (from module) =====
 import { swaggerUi, swaggerSpec } from "./swagger.js";
 
-import { createAdmin, login } from "./auth/authentication.js"
+import { createAdmin, login } from "./auth/authentication.js";
 
 dotenv.config();
 const app = express();
@@ -51,7 +51,9 @@ app.get("/", (req, res) => res.send("✅ Combined Server is running..."));
 
 // ===== Start server =====
 app.listen(PORT, () =>
-  console.log(`🚀 Server running at http://localhost:${PORT}`)
+  console.log(`🚀 Server running at http://localhost:${PORT}`),
 );
+
+// test
 
 export { JWT_SECRET };
